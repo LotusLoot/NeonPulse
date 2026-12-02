@@ -1,0 +1,43 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "neonpulse": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('g').isBoolean()"
+        }
+      },
+      "scores": {
+        "$chart": {
+          ".read": "auth != null && $chart.matches(/^[0-2]-[0-2]$/)",
+          ".indexOn": ["s"],
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $chart.matches(/^[0-2]-[0-2]$/)",
+            ".validate": "newData.hasChildren(['n', 's', 'g']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            "n": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000" },
+            "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "fc": { ".validate": "newData.isBoolean()" },
+            "g": { ".validate": "newData.isBoolean()" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "rooms": {
+        "$room": {
+          ".read": "auth != null && $room.matches(/^np-[a-z0-9]{4}$/)",
+          "p": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && $room.matches(/^np-[a-z0-9]{4}$/)",
+              ".validate": "newData.child('nick').isString() && newData.child('nick').val().length <= 12"
+            }
+          }
+        }
+      }
+    }
+  }
+}
